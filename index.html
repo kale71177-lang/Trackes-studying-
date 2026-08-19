@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBSE Syllabus Tracker</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --accent-color: #4f46e5;
+            --accent-hover: #4338ca;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --badge-bg: #eef2ff;
+            --date-badge-bg: #f3f4f6;
+            --hover-bg: #f9fafb;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --badge-bg: #312e81;
+            --date-badge-bg: #334155;
+            --hover-bg: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .header-actions {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+        }
+
+        .overall-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .overall-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--border-color);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background-color: var(--accent-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .subject-overview {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .add-chapter-box {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .add-chapter-box h4 {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-row input, .form-row button {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .form-row input {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .form-row button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .form-row button:hover {
+            background: var(--accent-hover);
+        }
+
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chapter-item {
+            background: var(--card-bg);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .chapter-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .chapter-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .chapter-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .chapter-title {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .chapter-item.completed .chapter-title {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .meta-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .book-badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            background: var(--badge-bg);
+            color: var(--accent-color);
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        body.dark-mode .book-badge {
+            color: #818cf8;
+        }
+
+        .date-badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            background: var(--date-badge-bg);
+            color: var(--text-secondary);
+            border-radius: 12px;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 4px;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 24px auto 0;
+            background: transparent;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .reset-btn:hover {
+            background: var(--danger-color);
+            color: #ffffff;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding-top: 50px;
+            }
+            .header-actions {
+                top: 0;
+                right: 50%;
+                transform: translateX(50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-actions">
+            <button class="toggle-btn" id="lang-toggle-btn" onclick="toggleLanguage()">🌐 English</button>
+            <button class="toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dark Mode</span>
+            </button>
+        </div>
+        <h1 id="app-title">CBSE Syllabus Tracker</h1>
+        <p id="app-subtitle">Manage your subject preparation and target dates</p>
+    </header>
+
+    <div class="overall-card">
+        <div class="overall-header">
+            <h2 id="overall-title">Overall Board Preparation</h2>
+            <span id="overall-percentage" style="font-weight: bold; color: var(--accent-color);">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div id="overall-progress-bar" class="progress-bar-fill"></div>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabs-container"></div>
+    <div id="contents-container"></div>
+
+    <button class="reset-btn" id="reset-btn" onclick="resetProgress()">Reset All Progress</button>
+
+    <script>
+        const translations = {
+            en: {
+                appTitle: "CBSE Syllabus Tracker",
+                appSubtitle: "Manage your subject preparation and target dates",
+                overallTitle: "Overall Board Preparation",
+                resetBtn: "Reset All Progress",
+                darkMode: "Dark Mode",
+                lightMode: "Light Mode",
+                progressSuffix: "Progress",
+                completed: "Completed",
+                addNewChapter: "Add New Chapter",
+                chapterPlaceholder: "Chapter Name",
+                bookPlaceholder: "Category/Book (e.g. History)",
+                addButton: "Add",
+                noChapters: "No chapters found",
+                targetPrefix: "Target: ",
+                noDate: "No Date",
+                defaultBook: "General",
+                alertEnterTitle: "Please enter a chapter name.",
+                confirmDelete: "Are you sure you want to delete this chapter?",
+                confirmReset: "Are you sure you want to reset all progress and custom chapters?",
+                nextLangLabel: "🌐 ಕನ್ನಡ",
+                subjects: {
+                    science: "Science",
+                    maths: "Maths",
+                    social: "Social Science",
+                    english: "English",
+                    hindi: "Hindi Course-A"
+                }
+            },
+            kn: {
+                appTitle: "ಸಿಬಿಎಸ್‌ಇ ಸಿಲಬಸ್ ಟ್ರ್ಯಾಕರ್",
+                appSubtitle: "ನಿಮ್ಮ ವಿಷಯಗಳ ತಯಾರಿ ಮತ್ತು ಗುರಿ ದಿನಾಂಕಗಳನ್ನು ನಿರ್ವಹಿಸಿ",
+                overallTitle: "ಒಟ್ಟು ಬೋರ್ಡ್ ತಯಾರಿ",
+                resetBtn: "ಎಲ್ಲಾ ಪ್ರಗತಿಯನ್ನು ಮರುಹೊಂದಿಸಿ (Reset)",
+                darkMode: "ಡಾರ್ಕ್ ಮೋಡ್",
+                lightMode: "ಲೈಟ್ ಮೋಡ್",
+                progressSuffix: "ಪ್ರಗತಿ",
+                completed: "ಪೂರ್ಣಗೊಂಡಿದೆ",
+                addNewChapter: "ಹೊಸ ಅಧ್ಯಾಯವನ್ನು ಸೇರಿಸಿ",
+                chapterPlaceholder: "ಅಧ್ಯಾಯದ ಹೆಸರು",
+                bookPlaceholder: "ವಿಭಾಗ/ಪುಸ್ತಕ (ಉದಾ: ಇತಿಹಾಸ)",
+                addButton: "ಸೇರಿಸಿ",
+                noChapters: "ಯಾವ ಅಧ್ಯಾಯಗಳಿಲ್ಲ",
+                targetPrefix: "ಗುರಿ: ",
+                noDate: "ದಿನಾಂಕವಿಲ್ಲ",
+                defaultBook: "ಸಾಮಾನ್ಯ",
+                alertEnterTitle: "ದಯವಿಟ್ಟು ಅಧ್ಯಾಯದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+                confirmDelete: "ಈ ಅಧ್ಯಾಯವನ್ನು ಅಳಿಸಲು ಬಯಸುತ್ತೀರಾ?",
+                confirmReset: "ಎಲ್ಲಾ ಪ್ರಗತಿ ಮತ್ತು ಕಸ್ಟಮ್ ಅಧ್ಯಾಯಗಳನ್ನು ಮರುಹೊಂದಿಸಲು ಬಯಸುತ್ತೀರಾ?",
+                nextLangLabel: "🌐 हिंदी",
+                subjects: {
+                    science: "ವಿಜ್ಞಾನ (Science)",
+                    maths: "ಗಣಿತ (Maths)",
+                    social: "ಸಾಮಾಜಿಕ ವಿಜ್ಞಾನ (Social Science)",
+                    english: "ಇಂಗ್ಲಿಷ್ (English)",
+                    hindi: "ಹಿಂದಿ (Hindi)"
+                }
+            },
+            hi: {
+                appTitle: "CBSE पाठ्यक्रम ट्रैकर",
+                appSubtitle: "अपनी विषय तैयारी और लक्ष्य तिथियों का प्रबंधन करें",
+                overallTitle: "कुल बोर्ड तैयारी",
+                resetBtn: "सभी प्रगति रीसेट करें (Reset)",
+                darkMode: "डार्क मोड",
+                lightMode: "लाइट मोड",
+                progressSuffix: "प्रगति",
+                completed: "पूरा हुआ",
+                addNewChapter: "नया अध्याय जोड़ें",
+                chapterPlaceholder: "अध्याय का नाम",
+                bookPlaceholder: "श्रेणी/पुस्तक (जैसे इतिहास)",
+                addButton: "जोड़ें",
+                noChapters: "कोई अध्याय नहीं मिला",
+                targetPrefix: "लक्ष्य: ",
+                noDate: "कोई तारीख नहीं",
+                defaultBook: "सामान्य",
+                alertEnterTitle: "कृपया अध्याय का नाम दर्ज करें।",
+                confirmDelete: "क्या आप वाकई इस अध्याय को हटाना चाहते हैं?",
+                confirmReset: "क्या आप वाकई सभी प्रगति और कस्टम अध्यायों को रीसेट करना चाहते हैं?",
+                nextLangLabel: "🌐 English",
+                subjects: {
+                    science: "विज्ञान (Science)",
+                    maths: "गणित (Maths)",
+                    social: "सामाजिक विज्ञान (Social Science)",
+                    english: "अंग्रेजी (English)",
+                    hindi: "हिंदी (Hindi)"
+                }
+            }
+        };
+
+        const defaultData = [
+            {
+                id: "science",
+                chapters: [
+                    { id: "sci1", book: "Chemistry", title: "Chemical Reactions and Equations", targetDate: "" },
+                    { id: "sci2", book: "Chemistry", title: "Acids, Bases and Salts", targetDate: "" },
+                    { id: "sci3", book: "Chemistry", title: "Metals and Non-metals", targetDate: "" },
+                    { id: "sci4", book: "Chemistry", title: "Carbon and its Compounds", targetDate: "" },
+                    { id: "sci5", book: "Biology", title: "Life Processes", targetDate: "" },
+                    { id: "sci6", book: "Biology", title: "Control and Coordination", targetDate: "" },
+                    { id: "sci7", book: "Biology", title: "How do Organisms Reproduce?", targetDate: "" },
+                    { id: "sci8", book: "Biology", title: "Heredity and Evolution", targetDate: "" },
+                    { id: "sci9", book: "Physics", title: "Light – Reflection and Refraction", targetDate: "" },
+                    { id: "sci10", book: "Physics", title: "The Human Eye and the Colorful World", targetDate: "" },
+                    { id: "sci11", book: "Physics", title: "Electricity", targetDate: "" },
+                    { id: "sci12", book: "Physics", title: "Magnetic Effects of Electric Current", targetDate: "" },
+                    { id: "sci13", book: "EVS", title: "Our Environment", targetDate: "" }
+                ]
+            },
+            {
+                id: "maths",
+                chapters: [
+                    { id: "math1", book: "Maths", title: "Real Numbers", targetDate: "" },
+                    { id: "math2", book: "Maths", title: "Polynomials", targetDate: "" },
+                    { id: "math3", book: "Maths", title: "Pair of Linear Equations in Two Variables", targetDate: "" },
+                    { id: "math4", book: "Maths", title: "Quadratic Equations", targetDate: "" },
+                    { id: "math5", book: "Maths", title: "Arithmetic Progressions", targetDate: "" },
+                    { id: "math6", book: "Maths", title: "Triangles", targetDate: "" },
+                    { id: "math7", book: "Maths", title: "Coordinate Geometry", targetDate: "" },
+                    { id: "math8", book: "Maths", title: "Introduction to Trigonometry", targetDate: "" },
+                    { id: "math9", book: "Maths", title: "Some Applications of Trigonometry", targetDate: "" },
+                    { id: "math10", book: "Maths", title: "Circles", targetDate: "" },
+                    { id: "math11", book: "Maths", title: "Areas Related to Circles", targetDate: "" },
+                    { id: "math12", book: "Maths", title: "Surface Areas and Volumes", targetDate: "" },
+                    { id: "math13", book: "Maths", title: "Statistics", targetDate: "" },
+                    { id: "math14", book: "Maths", title: "Probability", targetDate: "" }
+                ]
+            },
+            {
+                id: "social",
+                chapters: [
+                    { id: "sst1", book: "History", title: "The Rise of Nationalism in Europe", targetDate: "" },
+                    { id: "sst2", book: "History", title: "Nationalism in India", targetDate: "" },
+                    { id: "sst3", book: "History", title: "The Making of a Global World", targetDate: "" },
+                    { id: "sst4", book: "History", title: "The Age of Industrialisation", targetDate: "" },
+                    { id: "sst5", book: "History", title: "Print Culture and the Modern World", targetDate: "" },
+                    { id: "sst6", book: "Geography", title: "Resources and Development", targetDate: "" },
+                    { id: "sst7", book: "Geography", title: "Forest and Wildlife Resources", targetDate: "" },
+                    { id: "sst8", book: "Geography", title: "Water Resources", targetDate: "" },
+                    { id: "sst9", book: "Geography", title: "Agriculture", targetDate: "" },
+                    { id: "sst10", book: "Geography", title: "Minerals and Energy Resources", targetDate: "" },
+                    { id: "sst11", book: "Geography", title: "Manufacturing Industries", targetDate: "" },
+                    { id: "sst12", book: "Geography", title: "Lifelines of National Economy", targetDate: "" },
+                    { id: "sst13", book: "Civics", title: "Power Sharing", targetDate: "" },
+                    { id: "sst14", book: "Civics", title: "Federalism", targetDate: "" },
+                    { id: "sst15", book: "Civics", title: "Gender, Religion and Caste", targetDate: "" },
+                    { id: "sst16", book: "Civics", title: "Political Parties", targetDate: "" },
+                    { id: "sst17", book: "Civics", title: "Outcomes of Democracy", targetDate: "" },
+                    { id: "sst18", book: "Economics", title: "Development", targetDate: "" },
+                    { id: "sst19", book: "Economics", title: "Sectors of the Indian Economy", targetDate: "" },
+                    { id: "sst20", book: "Economics", title: "Money and Credit", targetDate: "" },
+                    { id: "sst21", book: "Economics", title: "Globalization and the Indian Economy", targetDate: "" },
+                    { id: "sst22", book: "Economics", title: "Consumer Rights", targetDate: "" }
+                ]
+            },
+            {
+                id: "english",
+                chapters: [
+                    { id: "eng1", book: "First Flight", title: "A Letter to God", targetDate: "" },
+                    { id: "eng2", book: "First Flight", title: "Nelson Mandela: Long Walk to Freedom", targetDate: "" },
+                    { id: "eng3", book: "First Flight", title: "Two Stories about Flying", targetDate: "" },
+                    { id: "eng4", book: "First Flight", title: "From the Diary of Anne Frank", targetDate: "" },
+                    { id: "eng5", book: "First Flight", title: "Glimpses of India", targetDate: "" },
+                    { id: "eng6", book: "First Flight", title: "Mijbil the Otter", targetDate: "" },
+                    { id: "eng7", book: "First Flight", title: "Madam Rides the Bus", targetDate: "" },
+                    { id: "eng8", book: "First Flight", title: "The Sermon at Benares", targetDate: "" },
+                    { id: "eng9", book: "First Flight", title: "The Proposal (Play)", targetDate: "" },
+                    { id: "eng10", book: "Poetry", title: "Dust of Snow", targetDate: "" },
+                    { id: "eng11", book: "Poetry", title: "Fire and Ice", targetDate: "" },
+                    { id: "eng12", book: "Poetry", title: "A Tiger in the Zoo", targetDate: "" },
+                    { id: "eng13", book: "Poetry", title: "How to Tell Wild Animals", targetDate: "" },
+                    { id: "eng14", book: "Poetry", title: "The Ball Poem", targetDate: "" },
+                    { id: "eng15", book: "Poetry", title: "Amanda!", targetDate: "" },
+                    { id: "eng16", book: "Poetry", title: "The Trees", targetDate: "" },
+                    { id: "eng17", book: "Poetry", title: "Fog", targetDate: "" },
+                    { id: "eng18", book: "Poetry", title: "The Tale of Custard the Dragon", targetDate: "" },
+                    { id: "eng19", book: "Poetry", title: "For Anne Gregory", targetDate: "" },
+                    { id: "eng20", book: "Footprints", title: "A Triumph of Surgery", targetDate: "" },
+                    { id: "eng21", book: "Footprints", title: "The Thief's Story", targetDate: "" },
+                    { id: "eng22", book: "Footprints", title: "The Midnight Visitor", targetDate: "" },
+                    { id: "eng23", book: "Footprints", title: "A Question of Trust", targetDate: "" },
+                    { id: "eng24", book: "Footprints", title: "Footprints without Feet", targetDate: "" },
+                    { id: "eng25", book: "Footprints", title: "The Making of a Scientist", targetDate: "" },
+                    { id: "eng26", book: "Footprints", title: "The Necklace", targetDate: "" },
+                    { id: "eng27", book: "Footprints", title: "Bholi", targetDate: "" },
+                    { id: "eng28", book: "Footprints", title: "The Book That Saved the Earth", targetDate: "" }
+                ]
+            },
+            {
+                id: "hindi",
+                chapters: [
+                    { id: "hin1", book: "Kshitij (Kavya)", title: "Pad (Surdas)", targetDate: "" },
+                    { id: "hin2", book: "Kshitij (Kavya)", title: "Ram-Lakshman-Parshuram Samvad", targetDate: "" },
+                    { id: "hin3", book: "Kshitij (Kavya)", title: "Aatmakathya", targetDate: "" },
+                    { id: "hin4", book: "Kshitij (Kavya)", title: "Utsah / Att Nahi Rahi Hai", targetDate: "" },
+                    { id: "hin5", book: "Kshitij (Kavya)", title: "Yeh Danturit Muskan / Fasal", targetDate: "" },
+                    { id: "hin6", book: "Kshitij (Kavya)", title: "Sangatkar", targetDate: "" },
+                    { id: "hin7", book: "Kshitij (Gadya)", title: "Netaji Ka Chashma", targetDate: "" },
+                    { id: "hin8", book: "Kshitij (Gadya)", title: "Balgobin Bhagat", targetDate: "" },
+                    { id: "hin9", book: "Kshitij (Gadya)", title: "Lakhnavi Andaz", targetDate: "" },
+                    { id: "hin10", book: "Kshitij (Gadya)", title: "Ek Kahani Yeh Bhi", targetDate: "" },
+                    { id: "hin11", book: "Kshitij (Gadya)", title: "Naubat Khane Mein Ibadat", targetDate: "" },
+                    { id: "hin12", book: "Kshitij (Gadya)", title: "Sanskriti", targetDate: "" },
+                    { id: "hin13", book: "Kritika", title: "Mata Ka Aanchal", targetDate: "" },
+                    { id: "hin14", book: "Kritika", title: "Sana-Sana Hath Jodi...", targetDate: "" },
+                    { id: "hin15", book: "Kritika", title: "Main Kyon Likhta Hoon?", targetDate: "" }
+                ]
+            }
+        ];
+
+        let userProgress = JSON.parse(localStorage.getItem('cbse_progress')) || {};
+        let customChapters = JSON.parse(localStorage.getItem('cbse_custom_chapters')) || {};
+        let isDarkMode = JSON.parse(localStorage.getItem('cbse_dark_mode')) || false;
+        let currentLang = localStorage.getItem('cbse_language') || 'kn';
+
+        function applyTheme() {
+            const t = translations[currentLang];
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-icon').innerText = '☀️';
+                document.getElementById('theme-text').innerText = t.lightMode;
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('theme-icon').innerText = '🌙';
+                document.getElementById('theme-text').innerText = t.darkMode;
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            localStorage.setItem('cbse_dark_mode', JSON.stringify(isDarkMode));
+            applyTheme();
+        }
+
+        function toggleLanguage() {
+            if (currentLang === 'en') {
+                currentLang = 'kn';
+            } else if (currentLang === 'kn') {
+                currentLang = 'hi';
+            } else {
+                currentLang = 'en';
+            }
+            localStorage.setItem('cbse_language', currentLang);
+            updateStaticText();
+            applyTheme();
+            render();
+        }
+
+        function updateStaticText() {
+            const t = translations[currentLang];
+            document.getElementById('app-title').innerText = t.appTitle;
+            document.getElementById('app-subtitle').innerText = t.appSubtitle;
+            document.getElementById('overall-title').innerText = t.overallTitle;
+            document.getElementById('reset-btn').innerText = t.resetBtn;
+            document.getElementById('lang-toggle-btn').innerText = t.nextLangLabel;
+            document.documentElement.lang = currentLang;
+        }
+
+        function saveData() {
+            localStorage.setItem('cbse_progress', JSON.stringify(userProgress));
+            localStorage.setItem('cbse_custom_chapters', JSON.stringify(customChapters));
+        }
+
+        function toggleChapter(chapterId) {
+            userProgress[chapterId] = !userProgress[chapterId];
+            saveData();
+            render();
+        }
+
+        function addChapter(subjectId) {
+            const t = translations[currentLang];
+            const titleInput = document.getElementById(`title-${subjectId}`);
+            const bookInput = document.getElementById(`book-${subjectId}`);
+            const dateInput = document.getElementById(`date-${subjectId}`);
+
+            const title = titleInput.value.trim();
+            const book = bookInput.value.trim() || t.defaultBook;
+            const targetDate = dateInput.value;
+
+            if (!title) {
+                alert(t.alertEnterTitle);
+                return;
+            }
+
+            const newId = 'custom_' + Date.now();
+            if (!customChapters[subjectId]) {
+                customChapters[subjectId] = [];
+            }
+
+            customChapters[subjectId].push({
+                id: newId,
+                book: book,
+                title: title,
+                targetDate: targetDate
+            });
+
+            titleInput.value = '';
+            bookInput.value = '';
+            dateInput.value = '';
+
+            saveData();
+            render();
+        }
+
+        function deleteChapter(subjectId, chapterId) {
+            const t = translations[currentLang];
+            if (confirm(t.confirmDelete)) {
+                customChapters[subjectId] = customChapters[subjectId].filter(ch => ch.id !== chapterId);
+                delete userProgress[chapterId];
+                saveData();
+                render();
+            }
+        }
+
+        function resetProgress() {
+            const t = translations[currentLang];
+            if (confirm(t.confirmReset)) {
+                userProgress = {};
+                customChapters = {};
+                saveData();
+                render();
+            }
+        }
+
+        function switchTab(subjectId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.getElementById(`tab-btn-${subjectId}`).classList.add('active');
+            document.getElementById(`tab-content-${subjectId}`).classList.add('active');
+        }
+
+        function render() {
+            const t = translations[currentLang];
+            const tabsContainer = document.getElementById('tabs-container');
+            const contentsContainer = document.getElementById('contents-container');
+
+            let totalChapters = 0;
+            let completedChapters = 0;
+
+            const activeTabId = document.querySelector('.tab-btn.active')?.dataset.id || defaultData[0].id;
+
+            tabsContainer.innerHTML = '';
+            contentsContainer.innerHTML = '';
+
+            defaultData.forEach((subject) => {
+                const subjectName = t.subjects[subject.id] || subject.id;
+                const subjectCustoms = customChapters[subject.id] || [];
+                const allSubjectChapters = [...subject.chapters, ...subjectCustoms];
+                
+                const subTotal = allSubjectChapters.length;
+                let subCompleted = 0;
+
+                allSubjectChapters.forEach(ch => {
+                    totalChapters++;
+                    if (userProgress[ch.id]) {
+                        completedChapters++;
+                        subCompleted++;
+                    }
+                });
+
+                const subPct = subTotal === 0 ? 0 : Math.round((subCompleted / subTotal) * 100);
+
+                const tabBtn = document.createElement('button');
+                tabBtn.className = `tab-btn ${subject.id === activeTabId ? 'active' : ''}`;
+                tabBtn.id = `tab-btn-${subject.id}`;
+                tabBtn.dataset.id = subject.id;
+                tabBtn.innerText = subjectName;
+                tabBtn.onclick = () => switchTab(subject.id);
+                tabsContainer.appendChild(tabBtn);
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = `tab-content ${subject.id === activeTabId ? 'active' : ''}`;
+                contentDiv.id = `tab-content-${subject.id}`;
+
+                let chapterItemsHTML = allSubjectChapters.map(ch => {
+                    const isDone = !!userProgress[ch.id];
+                    const isCustom = ch.id.startsWith('custom_');
+                    const dateStr = ch.targetDate ? `${t.targetPrefix}${ch.targetDate}` : t.noDate;
+                    
+                    return `
+                        <div class="chapter-item ${isDone ? 'completed' : ''}">
+                            <div class="chapter-info" onclick="toggleChapter('${ch.id}')" style="cursor: pointer;">
+                                <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation(); toggleChapter('${ch.id}')">
+                                <span class="chapter-title">${ch.title}</span>
+                            </div>
+                            <div class="meta-info">
+                                <span class="book-badge">${ch.book}</span>
+                                <span class="date-badge">${dateStr}</span>
+                                ${isCustom ? `<button class="delete-btn" onclick="deleteChapter('${subject.id}', '${ch.id}')" title="Delete">×</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                contentDiv.innerHTML = `
+                    <div class="subject-overview">
+                        <div>
+                            <h3>${subjectName} ${t.progressSuffix}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.85rem;">${subCompleted} / ${subTotal} ${t.completed}</p>
+                        </div>
+                        <span style="font-weight: bold; font-size: 1.1rem; color: var(--accent-color);">${subPct}%</span>
+                    </div>
+
+                    <div class="add-chapter-box">
+                        <h4>${t.addNewChapter}</h4>
+                        <div class="form-row">
+                            <input type="text" id="title-${subject.id}" placeholder="${t.chapterPlaceholder}">
+                            <input type="text" id="book-${subject.id}" placeholder="${t.bookPlaceholder}">
+                            <input type="date" id="date-${subject.id}">
+                            <button onclick="addChapter('${subject.id}')">${t.addButton}</button>
+                        </div>
+                    </div>
+
+                    <div class="chapter-list">${chapterItemsHTML || `<p style="color: var(--text-secondary); text-align: center; padding: 10px;">${t.noChapters}</p>`}</div>
+                `;
+
+                contentsContainer.appendChild(contentDiv);
+            });
+
+            const overallPct = totalChapters === 0 ? 0 : Math.round((completedChapters / totalChapters) * 100);
+            document.getElementById('overall-percentage').innerText = `${overallPct}%`;
+            document.getElementById('overall-progress-bar').style.width = `${overallPct}%`;
+        }
+
+        updateStaticText();
+        applyTheme();
+        render();
+    </script>
+</body>
+</html>
